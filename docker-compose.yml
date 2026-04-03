@@ -1,0 +1,28 @@
+services:
+
+  school-db:
+    image: postgres:13
+    container_name: school-db
+    environment:
+      POSTGRES_DB: schooldb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5437:5432"
+    volumes:
+      - school_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  school:
+    build: ./school
+    container_name: school
+    ports:
+      - "8084:8084"
+    depends_on:
+      - school-db
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+    restart: unless-stopped
+
+volumes:
+  school_postgres_data:

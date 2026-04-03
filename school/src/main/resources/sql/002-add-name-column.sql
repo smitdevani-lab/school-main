@@ -1,0 +1,2 @@
+ALTER TABLE school
+ADD COLUMN school_name VARCHAR(255) NOT NULL;
