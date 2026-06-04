@@ -17,12 +17,33 @@ services:
     build: ./school
     container_name: school
     ports:
-      - "8084:8084"
+      - "9091:9091"
     depends_on:
       - school-db
     environment:
       SPRING_PROFILES_ACTIVE: dev
     restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis-insight:
+    image: redis/redisinsight:latest
+    container_name: redis-insight
+    ports:
+      - "5540:5540"
+    depends_on:
+      - redis
+    restart: always
 
 volumes:
   school_postgres_data:

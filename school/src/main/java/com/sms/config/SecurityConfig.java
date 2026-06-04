@@ -29,25 +29,99 @@ public class SecurityConfig {
                 return new BCryptPasswordEncoder();
         }
 
+        // @Bean
+        // public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // http
+        //         .csrf(csrf -> csrf.disable())
+        //         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        //         .authorizeHttpRequests(auth -> auth
+        //         .requestMatchers("/auth/**").permitAll()
+        //         .requestMatchers(HttpMethod.GET, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+        //         .hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
+        //         .requestMatchers(HttpMethod.POST, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+        //         .hasAnyRole("ADMIN", "SUPER_ADMIN")
+        //         .requestMatchers(HttpMethod.PUT, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+        //         .hasAnyRole("ADMIN", "SUPER_ADMIN")
+        //         .requestMatchers(HttpMethod.PATCH, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+        //         .hasAnyRole("ADMIN", "SUPER_ADMIN")
+        //         .requestMatchers(HttpMethod.DELETE, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+        //         .hasRole("SUPER_ADMIN")
+        //         .anyRequest().authenticated())
+        //         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+        // return http.build();
+        // }
+
         @Bean
-        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        public SecurityFilterChain securityFilterChain(
+                HttpSecurity http) throws Exception {
+
         http
                 .csrf(csrf -> csrf.disable())
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(sm ->
+                sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+
+                // WebSocket Test
+                .requestMatchers(
+                        "/",
+                        "/index.html",
+                        "/ws/**",
+                        "/notifications/**"
+                ).permitAll()
+
                 .requestMatchers("/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/schools/**",
+                        "/teachers/**",
+                        "/classes/**",
+                        "/students/**",
+                        "/users/**")
                 .hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
-                .requestMatchers(HttpMethod.POST, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/schools/**",
+                        "/teachers/**",
+                        "/classes/**",
+                        "/students/**",
+                        "/users/**")
                 .hasAnyRole("ADMIN", "SUPER_ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+
+                .requestMatchers(
+                        HttpMethod.PUT,
+                        "/schools/**",
+                        "/teachers/**",
+                        "/classes/**",
+                        "/students/**",
+                        "/users/**")
                 .hasAnyRole("ADMIN", "SUPER_ADMIN")
-                .requestMatchers(HttpMethod.PATCH, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+
+                .requestMatchers(
+                        HttpMethod.PATCH,
+                        "/schools/**",
+                        "/teachers/**",
+                        "/classes/**",
+                        "/students/**",
+                        "/users/**")
                 .hasAnyRole("ADMIN", "SUPER_ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/schools/**", "/teachers/**", "/classes/**", "/students/**", "/users/**")
+
+                .requestMatchers(
+                        HttpMethod.DELETE,
+                        "/schools/**",
+                        "/teachers/**",
+                        "/classes/**",
+                        "/students/**",
+                        "/users/**")
                 .hasRole("SUPER_ADMIN")
+
                 .anyRequest().authenticated())
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+                .addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
         }

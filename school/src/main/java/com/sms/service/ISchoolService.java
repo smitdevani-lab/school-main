@@ -2,6 +2,7 @@ package com.sms.service;
 
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -14,7 +15,7 @@ public interface ISchoolService {
 
     SchoolDto getSchoolById(Long id);
 
-    Page<SchoolDto> getAllSchools(Pageable pageable);
+    Map<String, Object> getAllSchools(List<String> fields, int page, int size);
 
     SchoolDto updateSchool(Long id, SchoolDto schoolDto);
 

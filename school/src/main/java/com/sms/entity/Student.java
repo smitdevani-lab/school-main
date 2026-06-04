@@ -23,7 +23,8 @@ public class Student {
     @Column(name = "student_id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    // @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "academic_class_id", nullable = false)
     private AcademicClass academicClass;
 

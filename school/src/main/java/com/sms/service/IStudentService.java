@@ -1,27 +1,30 @@
 package com.sms.service;
 
-import org.springframework.data.domain.Pageable;
-
 import java.util.List;
 
-import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.sms.dto.StudentDetail;
 import com.sms.dto.StudentDto;
 import com.sms.dto.StudentRequestDto;
+import com.sms.model.RequestData;
+import com.sms.util.ValidationUtil;
 
-public interface IStudentService {
+public interface IStudentService extends ValidationUtil {
 
     StudentDto createStudent(StudentRequestDto studentDto);
 
     StudentDto getStudentById(Long id);
 
-    Page<StudentDto> getAllStudents(Pageable pageable);
+    ResponseEntity<Object> fetchStudents(RequestData requestData);
 
     StudentDto updateStudent(Long id, StudentRequestDto studentDto);
 
     void deleteStudent(Long id);
 
     List<StudentDetail> getStudentDetails();
-    
+
+    void importExcel(MultipartFile file);
+
 }

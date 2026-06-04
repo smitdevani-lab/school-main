@@ -2,6 +2,8 @@ package com.sms.controller;
 
 import lombok.RequiredArgsConstructor;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -12,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 
 import com.sms.dto.SchoolDto;
 import com.sms.service.ISchoolService;
-
 
 @RestController
 @RequestMapping("/schools")
@@ -31,12 +32,13 @@ public class SchoolController {
         return ResponseEntity.ok(schoolService.getSchoolById(id));
     }
 
-    @GetMapping
-    public ResponseEntity<Page<SchoolDto>> getAllSchools(
-            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<SchoolDto> schoolsPage = schoolService.getAllSchools(pageable);
-        return ResponseEntity.ok(schoolsPage);
+    @PostMapping("/findall")
+    public ResponseEntity<Map<String, Object>> getAllSchools(
+            @RequestBody Map<String, List<String>> request,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        List<String> fields = request.getOrDefault("fields", Collections.emptyList());
+        return ResponseEntity.ok(schoolService.getAllSchools(fields, page, size));
     }
 
     @PutMapping("/{id}")
@@ -49,7 +51,7 @@ public class SchoolController {
         schoolService.deleteSchool(id);
         return ResponseEntity.noContent().build();
     }
-    
+
     @PutMapping("update-code/{id}")
     public ResponseEntity<String> updateSchoolCode(@PathVariable Long id, @RequestBody Map<String, String> map) {
         schoolService.updateSchoolCode(id, map);

@@ -12,19 +12,18 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sms.dto.ErrorResponse;
 import com.sms.service.impl.RedisTokenBlacklistService;
 import com.sms.util.JwtUtil;
 import com.sms.util.TenantContext;
 
-import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import tools.jackson.databind.ObjectMapper;
 
 @Component
 @RequiredArgsConstructor
@@ -75,7 +74,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 String username = jwtUtil.extractUsername(token);
                 String tenant = jwtUtil.extractTenant(token);
-                TenantContext.setTenant(tenant != null ? tenant : "public"); 
+                TenantContext.setTenant(tenant != null ? tenant : "public");
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 

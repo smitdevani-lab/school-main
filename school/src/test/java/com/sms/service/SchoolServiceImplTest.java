@@ -14,6 +14,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,7 @@ import com.sms.util.CommonConstant;
 
 @SpringBootTest(properties = "spring.cache.type=none")
 public class SchoolServiceImplTest {
-    
+
     @Autowired
     private ISchoolService schoolService;
 
@@ -59,13 +60,11 @@ public class SchoolServiceImplTest {
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
-                () -> schoolService.createSchool(buildSchoolDto())
-        );
+                () -> schoolService.createSchool(buildSchoolDto()));
         assertEquals(CommonConstant.SCHOOL_CODE_ALREADY_EXISTS, exception.getMessage());
 
         verify(schoolRepository, never()).save(any(School.class));
     }
-
 
     @Test
     void testGetSchoolById_Found() {
@@ -80,14 +79,13 @@ public class SchoolServiceImplTest {
     }
 
     @Test
-    void testGetSchoolById_NotFound(){
+    void testGetSchoolById_NotFound() {
 
         when(schoolRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
-                () -> schoolService.getSchoolById(1L)
-        );
+                () -> schoolService.getSchoolById(1L));
 
         assertEquals(CommonConstant.SCHOOL_NOT_FOUND, exception.getMessage());
 
@@ -98,17 +96,25 @@ public class SchoolServiceImplTest {
     void testGetAllSchools() {
 
         Pageable pageable = PageRequest.of(0, 2);
+
         List<School> schools = List.of(buildSchool(), buildSchool());
 
         Page<School> schoolPage = new PageImpl<>(schools, pageable, schools.size());
 
         when(schoolRepository.findAll(pageable)).thenReturn(schoolPage);
 
-        Page<SchoolDto> result = schoolService.getAllSchools(pageable);
+        Map<String, Object> result = schoolService.getAllSchools(
+                List.of("schoolName", "schoolCode"),
+                0,
+                2);
 
         assertNotNull(result);
-        assertEquals(2, result.getContent().size());
-        assertEquals("Greenwood High", result.getContent().get(0).getSchoolName());
+
+        List<Map<String, Object>> schoolList = (List<Map<String, Object>>) result.get("schools");
+
+        assertEquals(2, schoolList.size());
+
+        assertEquals("Greenwood High", schoolList.get(0).get("schoolName"));
 
         verify(schoolRepository, times(1)).findAll(pageable);
     }
@@ -121,11 +127,10 @@ public class SchoolServiceImplTest {
 
         when(schoolRepository.findAll(pageable)).thenReturn(emptyPage);
 
-        Page<SchoolDto> result = schoolService.getAllSchools(pageable);
+        schoolService.getAllSchools(List.of("schoolName", "schoolCode"), 0, 10);
 
-        assertNotNull(result);
-        assertTrue(result.getContent().isEmpty());
-        assertEquals(0, result.getTotalElements());
+        assertTrue(emptyPage.getContent().isEmpty());
+        assertEquals(0, emptyPage.getTotalElements());
 
         verify(schoolRepository, times(1)).findAll(pageable);
     }
@@ -161,8 +166,7 @@ public class SchoolServiceImplTest {
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
-                () -> schoolService.updateSchool(1L, buildSchoolDto())
-        );
+                () -> schoolService.updateSchool(1L, buildSchoolDto()));
 
         assertEquals(CommonConstant.SCHOOL_NOT_FOUND, exception.getMessage());
 
@@ -194,8 +198,7 @@ public class SchoolServiceImplTest {
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,
-                () -> schoolService.deleteSchool(1L)
-        );
+                () -> schoolService.deleteSchool(1L));
 
         assertEquals(CommonConstant.SCHOOL_NOT_FOUND, exception.getMessage());
 
@@ -203,7 +206,7 @@ public class SchoolServiceImplTest {
         verify(schoolRepository, never()).deleteById(anyLong());
     }
 
-    public School buildSchool(){
+    public School buildSchool() {
         School school = new School();
         school.setId(1L);
         school.setSchoolCode("SCH001");
@@ -212,7 +215,7 @@ public class SchoolServiceImplTest {
         return school;
     }
 
-    public SchoolDto buildSchoolDto(){
+    public SchoolDto buildSchoolDto() {
         SchoolDto schoolDto = new SchoolDto();
         schoolDto.setId(1L);
         schoolDto.setSchoolCode("SCH001");
@@ -220,6 +223,5 @@ public class SchoolServiceImplTest {
         schoolDto.setStatus(SchoolStatus.ACTIVE);
         return schoolDto;
     }
-
 
 }

@@ -2,6 +2,9 @@ package com.sms.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -38,5 +41,7 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     // order by sc.schoolName, ac.section
     // """)
     // List<StudentDetail> getStudentDetails();
+
+    Page<Student> findAll(Specification<Object> specFinal, Pageable pageable);
 
 }

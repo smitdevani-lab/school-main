@@ -8,35 +8,96 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
-import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 @Configuration
 @EnableCaching
 public class RedisCacheConfig {
 
+        // @Bean
+        // public RedisCacheConfiguration cacheConfiguration() {
+
+        // return RedisCacheConfiguration.defaultCacheConfig()
+        // .serializeValuesWith(
+        // RedisSerializationContext.SerializationPair.fromSerializer(
+        // RedisSerializer.json()))
+        // .disableCachingNullValues();
+        // }
+
+        // @Bean
+        // public RedisCacheConfiguration cacheConfiguration() {
+
+        // ObjectMapper objectMapper = new ObjectMapper();
+        // objectMapper.registerModule(new JavaTimeModule());
+        // objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+        // GenericJackson2JsonRedisSerializer serializer = new
+        // GenericJackson2JsonRedisSerializer(objectMapper);
+
+        // return RedisCacheConfiguration.defaultCacheConfig()
+        // .serializeValuesWith(
+        // RedisSerializationContext.SerializationPair.fromSerializer(serializer))
+        // .disableCachingNullValues();
+        // }
+
+        // @Bean
+        // public RedisTemplate<String, String> redisTemplate(RedisConnectionFactory
+        // connectionFactory) {
+        // RedisTemplate<String, String> template = new RedisTemplate<>();
+        // template.setConnectionFactory(connectionFactory);
+
+        // // String serialization for keys
+        // template.setKeySerializer(new StringRedisSerializer());
+        // template.setHashKeySerializer(new StringRedisSerializer());
+
+        // // JSON serialization for values
+        // template.setValueSerializer(new StringRedisSerializer());
+        // template.setHashValueSerializer(new GenericJackson2JsonRedisSerializer());
+
+        // template.afterPropertiesSet();
+        // return template;
+        // }
+
+        private ObjectMapper createConfiguredObjectMapper() {
+                ObjectMapper objectMapper = new ObjectMapper();
+                objectMapper.registerModule(new JavaTimeModule());
+                objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+                // Enable default typing to include @class information in JSON
+                objectMapper.activateDefaultTyping(
+                                objectMapper.getPolymorphicTypeValidator(),
+                                com.fasterxml.jackson.databind.ObjectMapper.DefaultTyping.NON_FINAL);
+
+                return objectMapper;
+        }
+
         @Bean
         public RedisCacheConfiguration cacheConfiguration() {
+                GenericJackson2JsonRedisSerializer serializer = new GenericJackson2JsonRedisSerializer(
+                                createConfiguredObjectMapper());
 
                 return RedisCacheConfiguration.defaultCacheConfig()
                                 .serializeValuesWith(
-                                                RedisSerializationContext.SerializationPair.fromSerializer(
-                                                                RedisSerializer.json()))
+                                                RedisSerializationContext.SerializationPair.fromSerializer(serializer))
                                 .disableCachingNullValues();
         }
 
         @Bean
-        public RedisTemplate<String, String> redisTemplate(RedisConnectionFactory connectionFactory) {
-                RedisTemplate<String, String> template = new RedisTemplate<>();
+        public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
+                RedisTemplate<String, Object> template = new RedisTemplate<>();
                 template.setConnectionFactory(connectionFactory);
 
-                // String serialization for keys
-                template.setKeySerializer(new StringRedisSerializer());
-                template.setHashKeySerializer(new StringRedisSerializer());
+                GenericJackson2JsonRedisSerializer serializer = new GenericJackson2JsonRedisSerializer(
+                                createConfiguredObjectMapper());
 
-                // JSON serialization for values
-                template.setValueSerializer(new StringRedisSerializer());
-                template.setHashValueSerializer(new GenericJackson2JsonRedisSerializer());
+                template.setKeySerializer(new StringRedisSerializer());
+                template.setValueSerializer(serializer);
+                template.setHashKeySerializer(new StringRedisSerializer());
+                template.setHashValueSerializer(serializer);
 
                 template.afterPropertiesSet();
                 return template;
